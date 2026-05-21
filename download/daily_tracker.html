@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Tracker</title>
+<style>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media screen {
+    html {
+      background: #f0f0f0;
+    }
+    .page {
+      margin: 10px auto;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.15);
+    }
+    html, body {
+      transform-origin: top center;
+    }
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm 14mm 10mm 14mm;
+    background: #ffffff;
+    page-break-after: always;
+    position: relative;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
+  }
+
+  /* Header */
+  .tracker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2.5px solid #1a1a2e;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tracker-title {
+    font-size: 16pt;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #1a1a2e;
+    text-transform: uppercase;
+  }
+
+  .tracker-title .fire {
+    color: #e94560;
+  }
+
+  .tracker-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 8pt;
+    color: #555;
+  }
+
+  .tracker-meta .field {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .tracker-meta .line {
+    border-bottom: 1px solid #333;
+    min-width: 60px;
+    display: inline-block;
+    height: 1em;
+  }
+
+  /* Phase header */
+  .phase-header {
+    background: #1a1a2e;
+    color: #ffffff;
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+
+  /* Time block */
+  .time-block {
+    margin-bottom: 2px;
+  }
+
+  .time-label {
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #e94560;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1.5px 0 1px 0;
+  }
+
+  /* Checklist item */
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 1.2px 0;
+    font-size: 7.8pt;
+    line-height: 1.35;
+    color: #222;
+  }
+
+  .item-num {
+    width: 20px;
+    font-weight: 600;
+    color: #888;
+    font-size: 7pt;
+    text-align: right;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .item-text {
+    flex: 1;
+    margin-right: 6px;
+  }
+
+  .item-checks {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .check-option {
+    font-size: 7pt;
+    color: #666;
+    white-space: nowrap;
+  }
+
+  /* Checkbox square */
+  .cb {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border: 1.2px solid #555;
+    border-radius: 1px;
+    vertical-align: middle;
+    margin-right: 1px;
+  }
+
+  /* Fill-in line */
+  .fill-line {
+    border-bottom: 1px solid #aaa;
+    min-width: 100px;
+    display: inline-block;
+    height: 1em;
+  }
+
+  .fill-line-long {
+    min-width: 180px;
+  }
+
+  /* Score circle */
+  .score-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 7.5pt;
+    color: #555;
+  }
+
+  .score-box {
+    display: inline-block;
+    width: 18px;
+    height: 14px;
+    border: 1px solid #888;
+    border-radius: 2px;
+    text-align: center;
+    font-size: 7pt;
+    color: #999;
+  }
+
+  /* Two-column layout for some sections */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+  }
+
+  /* Final score section */
+  .final-score {
+    border: 2px solid #1a1a2e;
+    padding: 6px 10px;
+    margin-top: 6px;
+  }
+
+  .final-score-title {
+    font-size: 9pt;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+
+  .score-row {
+    display: flex;
+    gap: 20px;
+    font-size: 8pt;
+    color: #333;
+    margin-bottom: 2px;
+  }
+
+  .score-row .label {
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+
+  .score-row .val {
+    border-bottom: 1px solid #888;
+    min-width: 30px;
+    display: inline-block;
+    height: 1em;
+  }
+
+  /* Page indicator */
+  .page-indicator {
+    text-align: right;
+    font-size: 7pt;
+    color: #aaa;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* Daily targets section */
+  .targets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+  }
+
+  /* Compact item for targets */
+  .item-compact {
+    display: flex;
+    align-items: center;
+    padding: 1px 0;
+    font-size: 7.8pt;
+    color: #222;
+  }
+
+  .item-compact .item-num {
+    width: 20px;
+    font-weight: 600;
+    color: #888;
+    font-size: 7pt;
+    text-align: right;
+    margin-right: 4px;
+  }
+
+  .item-compact .item-text {
+    flex: 1;
+    margin-right: 6px;
+  }
+
+  .item-compact .item-checks {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  /* Sub-section time headers with description */
+  .time-desc {
+    font-size: 7pt;
+    color: #888;
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  /* Divider line */
+  .divider {
+    border: none;
+    border-top: 0.5px solid #ddd;
+    margin: 3px 0;
+  }
+
+  /* Rupee symbol */
+  .rupee {
+    font-size: 8pt;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="tracker-header">
+    <div class="tracker-title"><span class="fire">&#x1F525;</span> DAILY TRACKER</div>
+    <div class="tracker-meta">
+      <div class="field">Date: <span class="line" style="min-width:70px"></span> / <span class="line" style="min-width:40px"></span> / 2026</div>
+      <div class="field">Day: <span class="line" style="min-width:70px"></span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 1: MORNING -->
+  <div class="phase-header">Phase 1: Morning</div>
+
+  <div class="time-block">
+    <div class="time-label">8:00 AM &mdash; Wake Up</div>
+    <div class="item"><span class="item-num">1.</span><span class="item-text">Wake up on time:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Yes</span><span class="check-option"><span class="cb"></span> No</span><span class="check-option"><span class="cb"></span> Not Today</span></span></div>
+    <div class="item"><span class="item-num">2.</span><span class="item-text">Mood:</span><span class="item-checks"><span class="score-field"><span class="score-box"></span>/10</span></span></div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">8:10 AM &mdash; Mindset</div>
+    <div class="item"><span class="item-num">3.</span><span class="item-text">5 min breathing/silence:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Yes</span><span class="check-option"><span class="cb"></span> No</span><span class="check-option"><span class="cb"></span> Not Today</span></span></div>
+    <div class="item"><span class="item-num">4.</span><span class="item-text">Today's main goal:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">8:20 AM &mdash; Skincare + Grooming</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">5.</span><span class="item-text">Face wash:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">6.</span><span class="item-text">Moisturizer:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">7.</span><span class="item-text">Lip balm:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">8.</span><span class="item-text">Sunscreen SPF 50:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">9.</span><span class="item-text">Hair set:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">10.</span><span class="item-text">Perfume:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">11.</span><span class="item-text">Watch:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">8:30 AM &mdash; Morning Drink</div>
+    <div class="two-col">
+      <div class="item"><span class="item-num">12.</span><span class="item-text">Warm water:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">13.</span><span class="item-text">Amla juice:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">9:00 AM &mdash; Breakfast / Office Start</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">14.</span><span class="item-text">Milk:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">15.</span><span class="item-text">Banana:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">16.</span><span class="item-text">Hair &amp; skin tablet:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">17.</span><span class="item-text">Creatine 2.5g:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">18.</span><span class="item-text">Office started:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PHASE 2: AFTERNOON -->
+  <div class="phase-header">Phase 2: Afternoon</div>
+
+  <div class="time-block">
+    <div class="time-label">11:00 AM &mdash; Coffee + LinkedIn</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">19.</span><span class="item-text">Coffee no sugar:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">20.</span><span class="item-text">LinkedIn scroll/save 5 min:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">21.</span><span class="item-text">Useful post saved:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">12:00 PM &mdash; Seed Milk</div>
+    <div class="two-col">
+      <div class="item"><span class="item-num">22.</span><span class="item-text">Milk:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">23.</span><span class="item-text">Seed powder 1 tbsp:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">1:00 PM &mdash; Lunch + Job Check</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">24.</span><span class="item-text">Daliya:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">25.</span><span class="item-text">Moong:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">26.</span><span class="item-text">Tomato:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">27.</span><span class="item-text">Vitamin C:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">28.</span><span class="item-text">Vitamin E:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">29.</span><span class="item-text">Job opening checked 10 min:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">30.</span><span class="item-text">1 job saved:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">3:00 PM &mdash; Coffee + Connection</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">31.</span><span class="item-text">Coffee no sugar:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">32.</span><span class="item-text">LinkedIn connection request:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">33.</span><span class="item-text">Recruiter/company follow:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">34.</span><span class="item-text">Optional perfume re-spray:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">4:00 PM &mdash; Snack + Skill</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">35.</span><span class="item-text">Harbhare/chana:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">36.</span><span class="item-text">Skill article/video 20 min:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">37.</span><span class="item-text">3 key points noted:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">6:00 PM &mdash; Office End</div>
+    <div class="item"><span class="item-num">38.</span><span class="item-text">Office completed:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item"><span class="item-num">39.</span><span class="item-text">Main work done:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+    <div class="item"><span class="item-num">40.</span><span class="item-text">Expense today so far:</span><span class="item-checks"><span class="rupee">&#x20B9;</span><span class="fill-line" style="min-width:60px"></span></span></div>
+  </div>
+
+  <div class="page-indicator">Page 1/2</div>
+
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="tracker-header">
+    <div class="tracker-title"><span class="fire">&#x1F525;</span> DAILY TRACKER</div>
+    <div class="tracker-meta">
+      <div class="field">Date: <span class="line" style="min-width:70px"></span> / <span class="line" style="min-width:40px"></span> / 2026</div>
+      <div class="field">Day: <span class="line" style="min-width:70px"></span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 3: NIGHT -->
+  <div class="phase-header">Phase 3: Night</div>
+
+  <div class="time-block">
+    <div class="time-label">6:15 PM &ndash; 6:30 PM &mdash; Environment Reset</div>
+    <div class="two-col">
+      <div class="item"><span class="item-num">41.</span><span class="item-text">Room clean:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">42.</span><span class="item-text">Desk clean:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">43.</span><span class="item-text">Clothes organized:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">6:30 PM &ndash; 7:00 PM &mdash; Dev Pooja</div>
+    <div class="item"><span class="item-num">44.</span><span class="item-text">Pooja done:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item"><span class="item-num">45.</span><span class="item-text">Mind calm:</span><span class="item-checks"><span class="score-field"><span class="score-box"></span>/10</span></span></div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">7:00 PM &mdash; Pre-workout</div>
+    <div class="two-col">
+      <div class="item"><span class="item-num">46.</span><span class="item-text">Protein shake:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">47.</span><span class="item-text">Water progress:</span><span class="item-checks"><span class="score-field"><span class="score-box"></span>/3L</span></span></div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">7:15 PM &ndash; 7:45 PM &mdash; Writing</div>
+    <div class="item"><span class="item-num">48.</span><span class="item-text">30 min writing done:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item"><span class="item-num">49.</span><span class="item-text">Topic:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+    <div class="item"><span class="item-num">50.</span><span class="item-text">Best idea:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">8:00 PM &ndash; 10:00 PM &mdash; Workout</div>
+    <div class="item"><span class="item-num">51.</span><span class="item-text">Workout done:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item"><span class="item-num">52.</span><span class="item-text">Body part:</span><span class="item-checks"><span class="fill-line" style="min-width:140px"></span></span></div>
+    <div class="two-col">
+      <div class="item"><span class="item-num">53.</span><span class="item-text">Abs/cardio done:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">54.</span><span class="item-text">Energy after workout:</span><span class="item-checks"><span class="score-field"><span class="score-box"></span>/10</span></span></div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">10:30 PM &mdash; Dinner</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">55.</span><span class="item-text">High protein dinner:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">56.</span><span class="item-text">2 eggs:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">57.</span><span class="item-text">Creatine 2.5g:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">58.</span><span class="item-text">Fish oil:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">59.</span><span class="item-text">Fish dinner:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">10:45 PM &ndash; 11:30 PM &mdash; Deep Work</div>
+    <div class="item"><span class="item-num">60.</span><span class="item-text">Skill learning/project:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item"><span class="item-num">61.</span><span class="item-text">What learned/built:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">11:30 PM &ndash; 11:50 PM &mdash; Job / Personal Brand</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">62.</span><span class="item-text">Job apply/message:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">63.</span><span class="item-text">LinkedIn/Instagram activity:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">64.</span><span class="item-text">Content idea noted:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">65.</span><span class="item-text">Portfolio/NueEra work:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">11:50 PM &mdash; Night Skincare + Mindset</div>
+    <div class="two-col">
+      <div>
+        <div class="item"><span class="item-num">66.</span><span class="item-text">Face wash:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">67.</span><span class="item-text">Anti-aging serum:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">68.</span><span class="item-text">Under-eye cream:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+      <div>
+        <div class="item"><span class="item-num">69.</span><span class="item-text">Moisturizer:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+        <div class="item"><span class="item-num">70.</span><span class="item-text">Lip balm:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      </div>
+    </div>
+    <div class="item"><span class="item-num">71.</span><span class="item-text">Mood night:</span><span class="item-checks"><span class="score-field"><span class="score-box"></span>/10</span></span></div>
+    <div class="item"><span class="item-num">72.</span><span class="item-text">Today's win:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+    <div class="item"><span class="item-num">73.</span><span class="item-text">Tomorrow improvement:</span><span class="item-checks"><span class="fill-line fill-line-long"></span></span></div>
+  </div>
+
+  <div class="time-block">
+    <div class="time-label">12:00 AM &mdash; Sleep</div>
+    <div class="two-col">
+      <div class="item"><span class="item-num">74.</span><span class="item-text">Phone away:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+      <div class="item"><span class="item-num">75.</span><span class="item-text">Sleep on time:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- DAILY TARGETS -->
+  <div class="phase-header" style="background:#e94560;">Daily Targets</div>
+  <div class="targets-grid">
+    <div class="item-compact"><span class="item-num">76.</span><span class="item-text">Water 3L completed:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item-compact"><span class="item-num">77.</span><span class="item-text">Sugar avoided full day:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item-compact"><span class="item-num">78.</span><span class="item-text">Outside junk avoided:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item-compact"><span class="item-num">79.</span><span class="item-text">Money wasted avoided:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item-compact"><span class="item-num">80.</span><span class="item-text">Professional message:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+    <div class="item-compact"><span class="item-num">81.</span><span class="item-text">Personal check-in:</span><span class="item-checks"><span class="check-option"><span class="cb"></span> Y</span><span class="check-option"><span class="cb"></span> N</span><span class="check-option"><span class="cb"></span> NT</span></span></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- FINAL SCORE -->
+  <div class="final-score">
+    <div class="final-score-title">Final Score</div>
+    <div class="score-row">
+      <span><span class="label">Completed Yes:</span> <span class="val"></span></span>
+      <span><span class="label">No:</span> <span class="val"></span></span>
+      <span><span class="label">Not Today:</span> <span class="val"></span></span>
+      <span><span class="label">Total Tasks:</span> 81</span>
+    </div>
+    <div class="score-row">
+      <span><span class="label">Day Rating:</span> <span class="score-field"><span class="score-box" style="width:24px;height:16px"></span>/10</span></span>
+    </div>
+  </div>
+
+  <div class="page-indicator">Page 2/2</div>
+
+</div>
+
+</body>
+</html>
