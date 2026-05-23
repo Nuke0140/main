@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -13,19 +13,29 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  themeColor: "#0a0a1a",
+};
+
 export const metadata: Metadata = {
-  title: "Daily Tracker - Offline Habit & Routine Tracker",
-  description: "Track your daily habits, skincare, workout, diet, and routine with offline storage. No internet needed!",
-  keywords: ["daily tracker", "habit tracker", "offline", "routine", "skincare", "workout"],
-  authors: [{ name: "Daily Tracker" }],
+  title: "Daily Quest — Solo Leveling Tracker",
+  description: "Track your daily habits with Solo Leveling-style gamification. Level up, rank up, complete quests!",
+  keywords: ["daily tracker", "habit tracker", "solo leveling", "gamification", "offline", "routine"],
+  authors: [{ name: "Daily Quest" }],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
   openGraph: {
-    title: "Daily Tracker",
-    description: "Offline habit & routine tracker",
+    title: "Daily Quest — Solo Leveling Tracker",
+    description: "Level up your daily routine",
     type: "website",
   },
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -34,9 +44,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#0a0a1a] text-white`}
       >
         {children}
         <Toaster />

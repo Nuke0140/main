@@ -18,17 +18,17 @@ export interface TimeBlock {
 export interface Phase {
   id: string;
   title: string;
+  icon: string;
   color: string;
-  bgColor: string;
   blocks: TimeBlock[];
 }
 
 export const PHASES: Phase[] = [
   {
     id: "morning",
-    title: "Phase 1: Morning",
-    color: "text-amber-700",
-    bgColor: "bg-amber-50",
+    title: "Morning",
+    icon: "sun",
+    color: "amber",
     blocks: [
       {
         time: "8:00 AM",
@@ -82,9 +82,9 @@ export const PHASES: Phase[] = [
   },
   {
     id: "afternoon",
-    title: "Phase 2: Afternoon",
-    color: "text-emerald-700",
-    bgColor: "bg-emerald-50",
+    title: "Afternoon",
+    icon: "sun-medium",
+    color: "emerald",
     blocks: [
       {
         time: "11:00 AM",
@@ -148,9 +148,9 @@ export const PHASES: Phase[] = [
   },
   {
     id: "night",
-    title: "Phase 3: Night",
-    color: "text-violet-700",
-    bgColor: "bg-violet-50",
+    title: "Night",
+    icon: "moon",
+    color: "violet",
     blocks: [
       {
         time: "6:15 PM",
@@ -260,13 +260,50 @@ export const DAILY_TARGETS: TrackerItem[] = [
   { id: 81, label: "Personal check-in", type: "check" },
 ];
 
+export const ENGLISH_COMMUNICATION: TrackerItem[] = [
+  { id: 82, label: "English vocabulary 10 words", type: "check" },
+  { id: 83, label: "Communication practice 15 min", type: "check" },
+  { id: 84, label: "English reading/writing 20 min", type: "check" },
+];
+
 export interface DayData {
-  date: string; // YYYY-MM-DD
+  date: string;
   checks: Record<number, CheckValue>;
   scores: Record<number, ScoreValue>;
   texts: Record<number, string>;
   dayRating: ScoreValue;
   savedAt: string;
+}
+
+export interface HunterProfile {
+  xp: number;
+  level: number;
+  rank: string;
+  totalDaysTracked: number;
+  currentStreak: number;
+  bestStreak: number;
+  gatesCompleted: number;
+  penalties: number;
+}
+
+export const RANK_THRESHOLDS = [
+  { rank: "E", minLevel: 1, color: "#6b7280", glow: "none" },
+  { rank: "D", minLevel: 5, color: "#22c55e", glow: "0 0 10px rgba(34,197,94,0.5)" },
+  { rank: "C", minLevel: 12, color: "#3b82f6", glow: "0 0 10px rgba(59,130,246,0.5)" },
+  { rank: "B", minLevel: 20, color: "#8b5cf6", glow: "0 0 10px rgba(139,92,246,0.5)" },
+  { rank: "A", minLevel: 30, color: "#f59e0b", glow: "0 0 15px rgba(245,158,11,0.5)" },
+  { rank: "S", minLevel: 50, color: "#ef4444", glow: "0 0 20px rgba(239,68,68,0.6)" },
+];
+
+export function getRankForLevel(level: number): typeof RANK_THRESHOLDS[0] {
+  for (let i = RANK_THRESHOLDS.length - 1; i >= 0; i--) {
+    if (level >= RANK_THRESHOLDS[i].minLevel) return RANK_THRESHOLDS[i];
+  }
+  return RANK_THRESHOLDS[0];
+}
+
+export function xpForLevel(level: number): number {
+  return 50 + (level - 1) * 30;
 }
 
 export function createEmptyDayData(date: string): DayData {
@@ -280,18 +317,41 @@ export function createEmptyDayData(date: string): DayData {
   };
 }
 
+export function createDefaultProfile(): HunterProfile {
+  return {
+    xp: 0,
+    level: 1,
+    rank: "E",
+    totalDaysTracked: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    gatesCompleted: 0,
+    penalties: 0,
+  };
+}
+
 export function calculateStats(data: DayData) {
   const checkItems = Object.values(data.checks);
   const yesCount = checkItems.filter((v) => v === "yes").length;
   const noCount = checkItems.filter((v) => v === "no").length;
   const notTodayCount = checkItems.filter((v) => v === "not_today").length;
-  const totalCheckItems = 75; // items 1-75 + 76-81 that are checks
+  const totalCheckItems = 84; // items 1-75 + 76-81 (daily targets) + 82-84 (english)
 
   return {
     yesCount,
     noCount,
     notTodayCount,
-    totalTasks: 81,
+    totalTasks: 84,
     completionRate: totalCheckItems > 0 ? Math.round((yesCount / totalCheckItems) * 100) : 0,
   };
+}
+
+export function calculateXpEarned(data: DayData): number {
+  const stats = calculateStats(data);
+  let xp = stats.yesCount * 5; // 5 XP per completed task
+  if (stats.completionRate >= 90) xp += 100; // Bonus for 90%+ completion
+  else if (stats.completionRate >= 75) xp += 50;
+  else if (stats.completionRate >= 50) xp += 20;
+  if (data.dayRating && data.dayRating >= 8) xp += 30; // High day rating bonus
+  return xp;
 }
