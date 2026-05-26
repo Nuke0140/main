@@ -1,0 +1,25 @@
+import { dirname } from "path";
+import { fileURLToPath } from "url";
+import type { NextConfig } from "next";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const nextConfig: NextConfig = {
+  output: "standalone",
+  turbopack: {
+    root: __dirname,
+  },
+  /* config options here */
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  reactStrictMode: false,
+  allowedDevOrigins: [
+    ".space-z.ai",
+    ".space.chatglm.site",
+    "localhost",
+  ],
+};
+
+export default nextConfig;
